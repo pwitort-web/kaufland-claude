@@ -80,6 +80,7 @@ assert.ok(seen.every((x) => x.method !== 'POST' || new URL(x.url).pathname.start
 const link = await call('export_excel', { sales_report_id: 8, bookings_report_id: 9 });
 assert.ok(link.url.startsWith(`${B}/export?t=`), JSON.stringify(link));
 assert.equal((await real(link.url + 'x')).status, 403); assert.equal((await real(`${B}/export?t=${tok.access_token}`)).status, 403);
+assert.ok((await call('read_report', { id_report: 8, columns: ['excel:9'] })).url.includes('/export?t='));
 const xr = await real(link.url); assert.equal(xr.status, 200);
 (await import('node:fs')).writeFileSync('/tmp/test.xlsx', Buffer.from(await xr.arrayBuffer()));
 console.log('OK:', names.join(', ')); srv.close(); process.exit(0);

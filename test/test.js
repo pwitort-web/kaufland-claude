@@ -5,7 +5,7 @@ import http from 'node:http';
 const KEY = 'k'.repeat(64);
 Object.assign(process.env, { BASE_URL: 'http://127.0.0.1:8799', CONNECTOR_PASSWORD: 'haslo-testowe-123456', TOKEN_SECRET: 's'.repeat(40), KAUFLAND_CLIENT_KEY: 'c'.repeat(32), KAUFLAND_SECRET_KEY: KEY });
 delete process.env.VERCEL_PROJECT_PRODUCTION_URL;
-const { default: handler, signature, parseCsv, num, strip, dropPrivate } = await import('../api/index.js');
+const { default: handler, signature, parseCsv, num, strip, dropPrivate, addBookingType } = await import('../api/index.js');
 
 // Oficjalny przykład z dokumentacji (klucz przykładowy, nie prawdziwy)
 assert.equal(signature('POST', 'https://sellerapi.kaufland.com/v2/units/', '', 1411055926, 'a7d0cb1da1ddbc86c96ee5fedd341b7d8ebfbb2f5c83cfe0909f4e57f05dd403'),
@@ -15,6 +15,8 @@ assert.deepEqual(parseCsv('\uFEFFa;b\r\n"x;1";"y ""q""\nz"\r\n'), { header: ['a'
 assert.deepEqual(strip({ id: 1, buyer: { email: 'x' }, units: [{ shipping_address: {}, price: 5 }] }), { id: 1, units: [{ price: 5 }] });
 
 assert.deepEqual(dropPrivate({ header: ['price', 'shipping_charges', 'buyer.email', 'shipping.street', 'shipping.country', 'billing.last_name'], rows: [['1', '2', 'a', 'b', 'DE', 'c']] }), { header: ['price', 'shipping_charges', 'shipping.country'], rows: [['1', '2', 'DE']] });
+assert.deepEqual(addBookingType({ header: ['booking_date', 'booking_text'], rows: [['2026-12-09 10:12:40', 'Freigabe Verkaufserlös zu Bestell-Nr. MB1/3 Gillette'], ['2026-12-09 1', 'Erstattung Bestell-Nr. MF1'], ['2026-12-10 1', 'Payout']] }).rows.map((r) => r.slice(0, 2)),
+  [['Freigabe Verkaufserlös', '2026-12-09'], ['Erstattung', '2026-12-09'], ['Payout', '2026-12-10']]);
 
 const seen = []; let status = 'NEW'; let fileUrl = 'https://www.kaufland.de/report_files/7/';
 const real = globalThis.fetch;

@@ -62,6 +62,7 @@ assert.deepEqual([r.row_count, r.rows[0], r.next_offset], [3, ['Verkauf', '1.000
 const sum = await call('read_report', { id_report: 7, group_by: ['typ'], sum: ['kwota'] });
 assert.equal(sum.total['suma kwota'], 910.25); assert.equal(sum.groups[0]['suma kwota'], 1010.5);
 assert.match((await call('read_report', { id_report: 7, sum: ['brak'] })).error, /Nie ma kolumny/);
+fileUrl = 'https://storage.googleapis.com/x/report_files/7.csv?X-Goog-Signature=a%2Fb'; assert.equal((await call('read_report', { id_report: 7 })).row_count, 3); assert.ok(seen.at(-1).url.endsWith('a%2Fb'));
 fileUrl = 'https://kaufland.de.evil.example/report_files/7/'; assert.match((await call('read_report', { id_report: 7 })).error, /Nieoczekiwany adres/);
 assert.ok(!JSON.stringify(await call('get_order', { id_order: 'A1' })).includes('jan@'));
 await call('list_orders', { created_from: '2026-12-01' }); assert.ok(seen.at(-1).url.includes('ts_created_from_iso=2026-12-01T00%3A00%3A00Z'));
